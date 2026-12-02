@@ -28,7 +28,6 @@ def carregar_mensagens(nome_dono):
     except:
         return []
 
-# Pega a data e hora atual
 agora = datetime.now()
 data_formatada = agora.strftime("%d/%m/%Y")
 hora_formatada = agora.strftime("%H:%M")
@@ -51,6 +50,10 @@ if not st.session_state.nome_dono:
         st.success(f"Prazer, {nome}! Agora você é meu Dono. Diga 'Estarke' para me acordar.")
         st.rerun()
     st.stop()
+
+# --- CORREÇÃO DA MEMÓRIA: CARREGA O HISTÓRICO SE ESTIVER VAZIO ---
+if len(st.session_state.mensagens) == 0:
+    st.session_state.mensagens = carregar_mensagens(st.session_state.nome_dono)
 
 # --- PERSONALIDADE SUPREMA ---
 instrucao = f"""
