@@ -97,7 +97,6 @@ for msg in st.session_state.mensagens:
 
 # --- CHAT PRINCIPAL ---
 if pergunta := st.chat_input("Fale com a Estarke..."):
-    # Salva a pergunta no banco e na tela
     st.session_state.mensagens.append({"role": "user", "content": pergunta})
     salvar_mensagem(st.session_state.nome_dono, "user", pergunta)
     
@@ -106,7 +105,6 @@ if pergunta := st.chat_input("Fale com a Estarke..."):
 
     pergunta_minuscula = pergunta.lower().strip()
     
-    # Lógica de acordar
     if not st.session_state.acordada:
         if "estarke" in pergunta_minuscula or "esterke" in pergunta_minuscula:
             st.session_state.acordada = True
@@ -123,16 +121,14 @@ if pergunta := st.chat_input("Fale com a Estarke..."):
                 st.write(resposta_sistema)
         st.stop()
 
-    # Resposta da IA (Pega a memória do Supabase)
     with st.chat_message("assistant"):
         with st.spinner("Estarke está pensando..."):
             try:
-                # Pega as últimas 10 mensagens do banco para dar contexto
                 historico_recente = st.session_state.mensagens[-10:]
                 mensagens_api = [{"role": "system", "content": instrucao}] + historico_recente
                 
                 resposta = client.chat.completions.create(
-                    model="llama-3.3-70b-versatile", 
+                    model="openai/gpt-oss-120b", 
                     messages=mensagens_api,
                     temperature=0.85,
                     max_tokens=1500
@@ -140,7 +136,6 @@ if pergunta := st.chat_input("Fale com a Estarke..."):
                 texto = resposta.choices[0].message.content
                 st.write(texto)
                 
-                # Salva a resposta no banco e na tela
                 st.session_state.mensagens.append({"role": "assistant", "content": texto})
                 salvar_mensagem(st.session_state.nome_dono, "assistant", texto)
             except Exception as e:
