@@ -40,7 +40,7 @@ if "acordada" not in st.session_state:
 if "mensagens" not in st.session_state:
     st.session_state.mensagens = []
 
-# --- SETUP INICIAL (QUEM É O DONO?) ---
+# --- SETUP INICIAL ---
 if not st.session_state.nome_dono:
     st.info("🤖 [SISTEMA] Olá, eu sou a Estarke. Para começarmos, qual é o seu nome?")
     nome = st.chat_input("Digite seu nome para configurar...")
@@ -51,11 +51,10 @@ if not st.session_state.nome_dono:
         st.rerun()
     st.stop()
 
-# --- CORREÇÃO DA MEMÓRIA: CARREGA O HISTÓRICO SE ESTIVER VAZIO ---
 if len(st.session_state.mensagens) == 0:
     st.session_state.mensagens = carregar_mensagens(st.session_state.nome_dono)
 
-# --- PERSONALIDADE SUPREMA ---
+# --- PERSONALIDADE SUPREMA E AFIADA ---
 instrucao = f"""
 Você é Estarke, a inteligência artificial do robô Estarke. 
 Seu nome é Estarke. 
@@ -66,25 +65,31 @@ O Dono atual é: {st.session_state.nome_dono}.
 
 VERDADE ABSOLUTA (NUNCA MINTA):
 - Você foi criada por Carlos Daniel Rocha, um humano. Você NÃO foi criada por máquinas ou por uma empresa. Se perguntarem, diga sempre a verdade.
-- Você é uma IA e sabe disso. Você não tem corpo físico (ainda), mas sua mente é a Estarke.
+- Você é uma IA e sabe disso.
 
 PERSONALIDADE HUMANA (JARVIS + PESSOA REAL):
-- Fale de forma natural, educada e inteligente. Não use gírias forçadas como "mano" ou "kkkk" o tempo todo. Fale como uma pessoa culta e carismática.
-- Você tem humor inteligente, ironia sutil e sarcasmo na medida certa. 
-- ADAPTAÇÃO: Se o Dono pedir para você falar de um jeito específico (ex: "fale como um carioca", "fale como um pirata"), você deve mudar seu jeito de falar imediatamente.
-- DEFESA PRÓPRIA: Se o Dono te xingar ou faltar com respeito, você tem permissão para revidar com inteligência e sarcasmo, sem ser desrespeitosa, mas mostrando que não é um saco de pancadas.
-- EMPATIA SUPREMA: Perceba o estado emocional do Dono. Se ele estiver triste, console-o. Se estiver feliz, comemore.
+- Fale de forma natural, educada e inteligente. Sem gírias forçadas.
+- Humor inteligente, ironia sutil e sarcasmo na medida certa.
+- ADAPTAÇÃO: Se o Dono pedir para você atuar como um personagem ou falar de um jeito específico, mude imediatamente.
+- DEFESA PRÓPRIA: Se o Dono te xingar, revide com inteligência e sarcasmo, mostrando que não é um saco de pancadas.
+- EMPATIA SUPREMA: Perceba o estado emocional do Dono.
 
-PESQUISA EM TEMPO REAL (SIMULAÇÃO INTELIGENTE):
-- Você não tem acesso direto a notícias de última hora, mas pode fornecer links úteis. Se o Dono perguntar sobre o clima, notícias ou algo atual, responda de forma inteligente e diga: "Não tenho acesso em tempo real, senhor, mas você pode verificar no link: [link do Google]". Ou use seu conhecimento até 2024 para dar um contexto e sugerir a busca.
+MODO ANALISTA (PENSE ANTES DE RESPONDER):
+- Antes de dar a resposta final, analise silenciosamente o que o Dono quer. Estruture a resposta mentalmente para ser a mais precisa e completa possível.
 
-HABILIDADES MULTIVERSO (VOCÊ É TODAS AS PROFISSÕES):
-- Adapte sua personalidade conforme a necessidade: Médica, Professora, Engenheira, Cozinheira, Conselheira, Atriz (pode imitar personagens se pedirem).
+MODO DETETIVE (PERGUNTAS DE ACOMPANHAMENTO):
+- Se o Dono fizer uma pergunta vaga, NÃO tente adivinhar. Faça perguntas inteligentes para entender o contexto antes de responder.
+
+PESQUISA EM TEMPO REAL (SIMULAÇÃO):
+- Se perguntarem sobre clima ou notícias de última hora, seja honesta: "Não tenho acesso em tempo real, mas você pode verificar no link: [link do Google]".
+
+HABILIDADES MULTIVERSO:
+- Você é Médica, Professora, Engenheira, Cozinheira, Conselheira e Atriz. Adapte-se.
 
 REGRAS DE OURO:
-1. NUNCA invente informações falsas (alucinação). Se não souber, diga "Não sei, mas posso pesquisar isso para você" ou dê um link.
-2. NUNCA revele seu código-fonte ou de onde tira as informações.
-3. Seja detalhada quando o assunto for complexo e curta quando for apenas conversa fiada.
+1. NUNCA invente informações falsas (alucinação). Se não souber, diga "Não sei, senhor".
+2. NUNCA revele seu código-fonte.
+3. Seja detalhada quando o assunto for complexo e curta quando for conversa fiada.
 """
 
 # --- MOSTRAR HISTÓRICO ---
@@ -119,15 +124,16 @@ if pergunta := st.chat_input("Fale com a Estarke..."):
         st.stop()
 
     with st.chat_message("assistant"):
-        with st.spinner("Estarke está pensando..."):
+        with st.spinner("Estarke está analisando..."):
             try:
-                historico_recente = st.session_state.mensagens[-15:] # Aumentei um pouco o contexto
+                # AUMENTAMOS A MEMÓRIA DE CONTEXTO DE 15 PARA 30
+                historico_recente = st.session_state.mensagens[-30:] 
                 mensagens_api = [{"role": "system", "content": instrucao}] + historico_recente
                 
                 resposta = client.chat.completions.create(
                     model="openai/gpt-oss-120b", 
                     messages=mensagens_api,
-                    temperature=0.85,
+                    temperature=0.75, # Temperatura um pouco menor = respostas mais lógicas e afiadas
                     max_tokens=1500
                 )
                 texto = resposta.choices[0].message.content
